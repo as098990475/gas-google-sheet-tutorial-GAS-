@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sheets 表單串接 GAS 教學</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+      line-height: 1.7;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2563eb, #14b8a6);
+      color: white;
+      padding: 56px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 36px;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      margin-top: 12px;
+      font-size: 18px;
+      opacity: 0.95;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: -30px auto 60px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      color: #0f172a;
+      font-size: 26px;
+      border-left: 6px solid #2563eb;
+      padding-left: 12px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 16px;
+    }
+
+    .step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+    }
+
+    .number {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+    }
+
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .step p {
+      margin: 0;
+      color: #4b5563;
+    }
+
+    pre {
+      position: relative;
+      background: #0f172a;
+      color: #e5e7eb;
+      padding: 24px;
+      border-radius: 16px;
+      overflow-x: auto;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+    }
+
+    .copy-btn {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      border: none;
+      background: #14b8a6;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .copy-btn:hover {
+      background: #0d9488;
+    }
+
+    .note {
+      background: #eff6ff;
+      border-left: 6px solid #2563eb;
+      padding: 18px;
+      border-radius: 12px;
+      color: #1e3a8a;
+    }
+
+    .warning {
+      background: #fff7ed;
+      border-left: 6px solid #f97316;
+      padding: 18px;
+      border-radius: 12px;
+      color: #9a3412;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 28px;
+      }
+
+      .card {
+        padding: 24px 18px;
+      }
+
+      .step {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Google Sheets 表單串接 GAS 教學</h1>
+    <p>用 Google Apps Script 將網頁表單資料自動寫入試算表</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>教學目標</h2>
+      <p>
+        本教學會帶你建立一個 Google Apps Script Web App，
+        讓網頁表單送出的姓名、公司、Email、職稱等資料，
+        可以自動寫入 Google Sheets。
+      </p>
+
+      <div class="note">
+        適合用在預約表單、報名表單、聯絡表單、活動登記等情境。
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>操作步驟</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="number">1</div>
+          <div>
+            <h3>建立 Google Sheets</h3>
+            <p>
+              先建立一份 Google 試算表，第一列可以輸入：
+              時間、姓名、公司、Email、職稱。
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="number">2</div>
+          <div>
+            <h3>開啟 Apps Script</h3>
+            <p>
+              在 Google Sheets 上方選單點選：
+              <strong>擴充功能 → Apps Script</strong>。
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="number">3</div>
+          <div>
+            <h3>貼上 GAS 程式碼</h3>
+            <p>
+              將下面提供的 GAS 程式碼貼到 Apps Script 編輯器中，並按下儲存。
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="number">4</div>
+          <div>
+            <h3>新增部署</h3>
+            <p>
+              點選 <strong>部署 → 新增部署</strong>，
+              類型選擇 <strong>網頁應用程式</strong>。
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="number">5</div>
+          <div>
+            <h3>設定存取權限</h3>
+            <p>
+              「誰有權存取」請設定為 <strong>所有人</strong>，
+              然後按下部署。
+            </p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="number">6</div>
+          <div>
+            <h3>複製 Web App URL</h3>
+            <p>
+              部署完成後，請複製「網頁應用程式」下面的網址。
+              注意：不是部署作業 ID。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>GAS 程式碼</h2>
+      <p>請將以下程式碼貼到 Apps Script 裡面。</p>
+
+      <pre><button class="copy-btn" onclick="copyCode()">複製</button><code id="gasCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = e.parameter;
+
+  sheet.appendRow([
+    new Date(),
+    data.name,
+    data.company,
+    data.email,
+    data.position
+  ]);
+
+  return ContentService
+    .createTextOutput("Success")
+    .setMimeType(ContentService.MimeType.TEXT);
+}</code></pre>
+    </section>
+
+    <div class="note">
+  <p><strong>name</strong>：姓名</p>
+  <p><strong>company</strong>：公司</p>
+  <p><strong>email</strong>：Email</p>
+  <p><strong>position</strong>：職稱</p>
+</div>
+
+<div class="warning" style="margin-top: 18px;">
+  <p>
+    <strong>備註：</strong>
+    上方欄位只是範例，實際項目可以依照使用者需求調整。
+    例如早午餐店預約表單，可以改成：
+    <strong>姓名、電話、預約時段、備註</strong> 等欄位。
+  </p>
+  <p>
+    如果不會修改程式碼，可以直接複製上方 GAS 程式碼，
+    並告訴 AI：「請幫我把這段程式改成早午餐店預約用，欄位包含姓名、電話、預約時段、備註」，
+    再將 AI 修改後的程式碼貼回 Apps Script 即可。
+  </p>
+</div>
+    </section>
+
+    <section class="card">
+      <h2>前端送出範例</h2>
+      <p>
+        取得 GAS Web App URL 後，可以使用 fetch 將表單資料送出。
+      </p>
+
+      <pre><code>const formData = new FormData();
+formData.append("name", "王小明");
+formData.append("company", "阿華早午餐");
+formData.append("email", "test@example.com");
+formData.append("position", "店長");
+
+fetch("你的 GAS Web App URL", {
+  method: "POST",
+  body: formData
+})
+.then(response => response.text())
+.then(result => {
+  console.log("送出成功：", result);
+})
+.catch(error => {
+  console.error("送出失敗：", error);
+});</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>常見錯誤提醒</h2>
+
+      <div class="warning">
+        <p>
+          1. 請確認你複製的是 <strong>網頁應用程式 URL</strong>，
+          不是部署作業 ID。
+        </p>
+        <p>
+          2. URL 通常會以 <strong>/exec</strong> 結尾。
+        </p>
+        <p>
+          3. 如果修改 GAS 程式碼，記得重新部署新版本。
+        </p>
+       <p>
+        4. 如果資料沒有寫入，請確認「網頁表單送出的欄位名稱」是否和 GAS 程式碼接收的欄位一致。
+        例如本範例使用的是
+        <strong>data.name、data.company、data.email、data.position</strong>。
+        </p>
+        <p>
+        5. 如果你的網頁是請 AI 生成的，表單欄位名稱不一定會和 GAS 程式碼一致。
+          遇到這種情況時，可以把「HTML 表單程式碼」和「GAS 程式碼」一起丟給 AI，
+          並請 AI 幫你修改成相同欄位名稱，這樣資料才會正確寫入 Google Sheets。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Google Sheets GAS 表單串接教學
+  </footer>
+
+  <script>
+    function copyCode() {
+      const code = document.getElementById("gasCode").innerText;
+
+      navigator.clipboard.writeText(code).then(() => {
+        const button = document.querySelector(".copy-btn");
+        button.innerText = "已複製";
+        setTimeout(() => {
+          button.innerText = "複製";
+        }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
